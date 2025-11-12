@@ -1,9 +1,12 @@
 {
-  "name": "mcp-puppeteer-linux",
+  "name": "@iflow-mcp/mcp-puppeteer-linux",
   "version": "0.1.0",
   "description": "A Model Context Protocol server for browser automation using Puppeteer with Linux display server support",
   "main": "index.ts",
   "type": "module",
+  "bin": {
+    "mcp-puppeteer-linux": "index.ts"
+  },
   "scripts": {
     "start": "tsx index.ts",
     "build": "tsc",

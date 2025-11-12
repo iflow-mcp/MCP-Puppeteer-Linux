@@ -38,7 +38,7 @@ function getX11Environment() {
       return {
         ...process.env,
         DISPLAY: ':0',
-        XAUTHORITY: `/run/user/${process.getuid()}/gdm/Xauthority`
+        XAUTHORITY: `/run/user/${process.getuid?.() || 1000}/gdm/Xauthority`
       };
     }
 
@@ -64,7 +64,7 @@ function getX11Environment() {
     if (!env.XAUTHORITY) {
       try {
         const xauthLocations = [
-          `/run/user/${process.getuid()}/gdm/Xauthority`,
+          `/run/user/${process.getuid?.() || 1000}/gdm/Xauthority`,
           `${process.env.HOME}/.Xauthority`,
           '/tmp/.docker.xauth',
           ...execSync('find /tmp -maxdepth 1 -name "xauth*" 2>/dev/null').toString().split('\n')
@@ -185,10 +185,10 @@ const TOOLS = [
 ];
 
 // Global state
-let browser;
-let page;
-const consoleLogs = [];
-const screenshots = new Map();
+let browser: any;
+let page: any;
+const consoleLogs: string[] = [];
+const screenshots = new Map<string, string>();
 
 async function ensureBrowser() {
   if (!browser) {
@@ -198,7 +198,7 @@ async function ensureBrowser() {
     });
     const pages = await browser.pages();
     page = pages[0];
-    page.on("console", (msg) => {
+    page.on("console", (msg: any) => {
       const logEntry = `[${msg.type()}] ${msg.text()}`;
       consoleLogs.push(logEntry);
       server.notification({
@@ -210,7 +210,7 @@ async function ensureBrowser() {
   return page;
 }
 
-async function handleToolCall(name, args) {
+async function handleToolCall(name: string, args: any) {
   const page = await ensureBrowser();
   switch (name) {
     case "puppeteer_navigate":
@@ -268,7 +268,7 @@ async function handleToolCall(name, args) {
           isError: false,
         };
       }
-      catch (error) {
+      catch (error: any) {
         return {
           content: [{
             type: "text",
@@ -289,7 +289,7 @@ async function handleToolCall(name, args) {
           isError: false,
         };
       }
-      catch (error) {
+      catch (error: any) {
         return {
           content: [{
             type: "text",
@@ -310,7 +310,7 @@ async function handleToolCall(name, args) {
           isError: false,
         };
       }
-      catch (error) {
+      catch (error: any) {
         return {
           content: [{
             type: "text",
@@ -331,7 +331,7 @@ async function handleToolCall(name, args) {
           isError: false,
         };
       }
-      catch (error) {
+      catch (error: any) {
         return {
           content: [{
             type: "text",
@@ -342,13 +342,13 @@ async function handleToolCall(name, args) {
       }
     case "puppeteer_evaluate":
       try {
-        const result = await page.evaluate((script) => {
-          const logs = [];
+        const result = await page.evaluate((script: string) => {
+          const logs: string[] = [];
           const originalConsole = { ...console };
-          ['log', 'info', 'warn', 'error'].forEach(method => {
-            console[method] = (...args) => {
+          ['log', 'info', 'warn', 'error'].forEach((method: string) => {
+            (console as any)[method] = (...args: any[]) => {
               logs.push(`[${method}] ${args.join(' ')}`);
-              originalConsole[method](...args);
+              (originalConsole as any)[method](...args);
             };
           });
           try {
@@ -371,7 +371,7 @@ async function handleToolCall(name, args) {
           isError: false,
         };
       }
-      catch (error) {
+      catch (error: any) {
         return {
           content: [{
             type: "text",
